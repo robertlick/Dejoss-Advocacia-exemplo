@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dejoss Advocacia</title>
+    <meta name="description" content="Excelência e compromisso jurídico." />
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+    
+    <!-- React & ReactDOM (CDNs) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel (para compilar JSX no navegador) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              gold: {
+                400: '#fbbf24',
+                500: '#f59e0b',
+                600: '#d97706',
+                700: '#b45309',
+              },
+              dark: {
+                900: '#0a0a0a',
+                800: '#171717',
+              }
+            },
+            fontFamily: {
+              serif: ['"Playfair Display"', 'serif'],
+              sans: ['"Lato"', 'sans-serif'],
+              script: ['"Great Vibes"', 'cursive'],
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body {
+        background-color: #0a0a0a;
+        color: #f3f4f6;
+        overflow-x: hidden; /* Previne scroll horizontal indesejado */
+      }
+      .text-gold-gradient {
+        background: linear-gradient(to right, #fbbf24, #d97706);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .bg-gold-gradient {
+        background: linear-gradient(to right, #b45309, #fbbf24, #b45309);
+      }
+      @keyframes shimmer {
+        0% { transform: translateX(-150%) skewX(-45deg); }
+        100% { transform: translateX(150%) skewX(-45deg); }
+      }
+      .shimmer-subtle {
+        position: relative;
+        overflow: hidden;
+      }
+      .shimmer-subtle::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          to right,
+          transparent,
+          rgba(251, 191, 36, 0.05),
+          rgba(251, 191, 36, 0.2),
+          rgba(251, 191, 36, 0.05),
+          transparent
+        );
+        animation: shimmer 5s infinite;
+      }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0"
+  }
+}
+</script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      // --- ÍCONES (Inline SVGs para garantir funcionamento sem imports externos) ---
+      const IconBase = ({ children, size = 24, className = "" }) => (
+        <svg 
+          xmlns="http://www.w3.org/2000/svg" 
+          width={size} 
+          height={size} 
+          viewBox="0 0 24 24" 
+          fill="none" 
+          stroke="currentColor" 
+          strokeWidth="2" 
+          strokeLinecap="round" 
+          strokeLinejoin="round" 
+          className={className}
+        >
+          {children}
+        </svg>
+      );
+
+      const Icons = {
+        Scale: (props) => <IconBase {...props}><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></IconBase>,
+        Menu: (props) => <IconBase {...props}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></IconBase>,
+        X: (props) => <IconBase {...props}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></IconBase>,
+        ArrowDown: (props) => <IconBase {...props}><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></IconBase>,
+        ShieldCheck: (props) => <IconBase {...props}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></IconBase>,
+        Target: (props) => <IconBase {...props}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></IconBase>,
+        Award: (props) => <IconBase {...props}><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></IconBase>,
+        Users: (props) => <IconBase {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></IconBase>,
+        HardHat: (props) => <IconBase {...props}><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6h0"/><path d="M14 6h0a6 6 0 0 1 6 6v3"/></IconBase>,
+        Briefcase: (props) => <IconBase {...props}><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></IconBase>,
+        MessageCircle: (props) => <IconBase {...props}><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"/></IconBase>,
+        Calendar: (props) => <IconBase {...props}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></IconBase>,
+        Phone: (props) => <IconBase {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></IconBase>,
+        Mail: (props) => <IconBase {...props}><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></IconBase>,
+        MapPin: (props) => <IconBase {...props}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></IconBase>,
+        Instagram: (props) => <IconBase {...props}><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></IconBase>,
+        Linkedin: (props) => <IconBase {...props}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></IconBase>,
+        Facebook: (props) => <IconBase {...props}><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></IconBase>,
+        ChevronRight: (props) => <IconBase {...props}><path d="m9 18 6-6-6-6"/></IconBase>
+      };
+
+      // --- COMPONENTS ---
+
+      const Logo = ({ className = "w-12 h-12" }) => {
+        const [imgError, setImgError] = useState(false);
+        if (imgError) {
+          return (
+            <div className={`${className} flex items-center justify-center bg-gold-500/10 rounded-full border border-gold-500/20`}>
+              <Icons.Scale className="w-3/4 h-3/4 text-gold-500" />
+            </div>
+          );
+        }
+        return (
+          <img 
+            src="/logo.png" 
+            alt="Dejoss Advocacia Logo" 
+            className={`${className} object-contain`}
+            onError={() => setImgError(true)}
+          />
+        );
+      };
+
+      const Navbar = () => {
+        const [isScrolled, setIsScrolled] = useState(false);
+        const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+        useEffect(() => {
+          const handleScroll = () => {
+            setIsScrolled(window.scrollY > 50);
+          };
+          window.addEventListener('scroll', handleScroll);
+          return () => window.removeEventListener('scroll', handleScroll);
+        }, []);
+
+        useEffect(() => {
+          if (isMenuOpen) {
+            document.body.style.overflow = 'hidden';
+          } else {
+            document.body.style.overflow = 'unset';
+          }
+        }, [isMenuOpen]);
+
+        const handleNavClick = (e, targetId) => {
+          e.preventDefault();
+          const id = targetId.replace('#', '');
+          const element = document.getElementById(id);
+          setIsMenuOpen(false);
+          if (element) {
+            const headerOffset = 100; 
+            const elementPosition = element.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.scrollY - headerOffset;
+            window.scrollTo({
+              top: targetId === '#inicio' ? 0 : offsetPosition,
+              behavior: 'smooth'
+            });
+          }
+        };
+
+        const navLinks = [
+          { name: 'Início', href: '#inicio' },
+          { name: 'Sobre Nós', href: '#sobre' },
+          { name: 'Serviços', href: '#servicos' },
+          { name: 'Contato', href: '#contato' },
+        ];
+        const whatsappNumber = "5521985044888"; 
+
+        return (
+          <>
+            <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+                isScrolled ? 'bg-dark-900/95 backdrop-blur-md shadow-lg border-b border-gold-600/30 py-3' : 'bg-transparent py-6'
+              }`}>
+              <div className="container mx-auto px-6 flex justify-between items-center">
+                <a href="#inicio" onClick={(e) => handleNavClick(e, '#inicio')} className="flex items-center gap-3 group cursor-pointer">
+                  <Logo className="w-10 h-10 md:w-12 md:h-12 drop-shadow-lg group-hover:scale-105 transition-transform duration-300" />
+                  <div className="flex flex-col">
+                    <span className="text-lg md:text-xl font-serif font-bold text-gray-100 tracking-wider">DEJOSS</span>
+                    <span className="text-[8px] md:text-[10px] uppercase tracking-[0.3em] text-gold-500">Advocacia</span>
+                  </div>
+                </a>
+                <div className="hidden md:flex items-center gap-8">
+                  {navLinks.map((link) => (
+                    <a key={link.name} href={link.href} onClick={(e) => handleNavClick(e, link.href)}
+                      className="text-sm uppercase tracking-widest text-gray-300 hover:text-gold-400 transition-colors relative after:content-[''] after:absolute after:-bottom-2 after:left-0 after:w-0 after:h-0.5 after:bg-gold-500 after:transition-all hover:after:w-full cursor-pointer">
+                      {link.name}
+                    </a>
+                  ))}
+                  <a href={`https://wa.me/${whatsappNumber}?text=Ol%C3%A1%2C%20gostaria%20de%20falar%20com%20um%20advogado.`} target="_blank" rel="noopener noreferrer"
+                    className="px-5 py-2 border border-gold-500 text-gold-500 hover:bg-gold-500 hover:text-dark-900 transition-all duration-300 uppercase text-xs font-bold tracking-widest cursor-pointer">
+                    Fale Conosco
+                  </a>
+                </div>
+                <button className="md:hidden text-gold-500 z-50 relative p-2 transition-transform active:scale-90" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Alternar Menu">
+                  {isMenuOpen ? <Icons.X size={32} /> : <Icons.Menu size={32} />}
+                </button>
+              </div>
+            </nav>
+            <div className={`fixed inset-0 z-[45] md:hidden transition-all duration-500 ease-in-out ${isMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+              <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setIsMenuOpen(false)} />
+              <div className={`absolute top-0 right-0 w-[80%] h-full bg-dark-900 border-l border-gold-600/20 shadow-2xl flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.4, 0, 0.2, 1)] ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+                <div className="p-8 pt-24 flex flex-col gap-4">
+                  {navLinks.map((link, index) => (
+                    <a key={link.name} href={link.href} onClick={(e) => handleNavClick(e, link.href)}
+                      className={`text-2xl font-serif text-gray-100 hover:text-gold-500 transition-all duration-300 py-4 border-b border-gray-800/50 transform ${isMenuOpen ? 'translate-x-0 opacity-100' : 'translate-x-10 opacity-0'}`}
+                      style={{ transitionDelay: isMenuOpen ? `${(index + 1) * 100}ms` : '0ms' }}>
+                      {link.name}
+                    </a>
+                  ))}
+                  <div className={`mt-8 transform transition-all duration-500 ${isMenuOpen ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`} style={{ transitionDelay: isMenuOpen ? '500ms' : '0ms' }}>
+                    <a href={`https://wa.me/${whatsappNumber}?text=Ol%C3%A1%2C%20gostaria%20de%20falar%20com%20um%20advogado.`} target="_blank" rel="noopener noreferrer"
+                      className="block text-center px-8 py-5 bg-gold-gradient text-white font-bold uppercase tracking-widest shadow-[0_10px_30px_-10px_rgba(180,83,9,0.5)] active:scale-95 transition-transform">
+                      Fale Conosco Agora
+                    </a>
+                    <p className="text-center text-gray-500 text-[10px] mt-8 uppercase tracking-[0.4em] italic opacity-50">Dejoss Advocacia</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+        );
+      };
+
+      const Hero = () => {
+        const scrollToSection = (e, id) => {
+          e.preventDefault();
+          const element = document.getElementById(id);
+          if (element) {
+            const headerOffset = 100;
+            const elementPosition = element.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.scrollY - headerOffset;
+            window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+          }
+        };
+        const whatsappNumber = "5521985044888";
+
+        return (
+          <section id="inicio" className="relative h-screen flex items-center justify-center overflow-hidden scroll-mt-28">
+            <div className="absolute inset-0 z-0">
+              <img src="https://picsum.photos/1920/1080?grayscale&blur=2" alt="Escritório de Advocacia" className="w-full h-full object-cover opacity-30" />
+              <div className="absolute inset-0 bg-gradient-to-b from-dark-900/80 via-dark-900/60 to-dark-900"></div>
+            </div>
+            <div className="container mx-auto px-6 relative z-10 text-center">
+              <div className="mb-6 inline-block">
+                <div className="h-1 w-24 bg-gold-500 mx-auto mb-6"></div>
+              </div>
+              <h1 className="text-5xl md:text-7xl font-serif font-bold text-white mb-6 leading-tight">
+                Justiça com <br />
+                <span className="text-gold-gradient italic">Excelência & Integridade</span>
+              </h1>
+              <p className="text-xl md:text-2xl text-gray-300 font-light mb-10 max-w-2xl mx-auto">
+                A defesa dos seus direitos é a nossa prioridade absoluta. Soluções jurídicas estratégicas para casos complexos.
+              </p>
+              <div className="flex flex-col md:flex-row gap-4 justify-center items-center">
+                <a href={`https://wa.me/${whatsappNumber}?text=Ol%C3%A1%2C%20gostaria%20de%20agendar%20uma%20consulta.`} target="_blank" rel="noopener noreferrer"
+                  className="px-10 py-5 bg-gold-gradient text-white font-bold uppercase tracking-widest shadow-[0_15px_35px_-10px_rgba(180,83,9,0.6)] hover:shadow-[0_20px_45px_-10px_rgba(180,83,9,0.7)] hover:-translate-y-1 active:scale-95 transition-all duration-300 rounded-sm text-sm flex items-center justify-center cursor-pointer min-w-[240px]">
+                  Agendar Consulta
+                </a>
+                <a href="#sobre-conteudo" onClick={(e) => scrollToSection(e, 'sobre-conteudo')}
+                  className="px-10 py-5 border border-white/30 text-white font-bold tracking-wider hover:bg-white hover:text-dark-900 transition-all duration-300 rounded-sm uppercase text-sm flex items-center justify-center cursor-pointer min-w-[240px]">
+                  Conheça o Escritório
+                </a>
+              </div>
+            </div>
+            <div className="absolute bottom-10 left-0 w-full flex justify-center z-20">
+              <a href="#sobre-conteudo" onClick={(e) => scrollToSection(e, 'sobre-conteudo')} className="animate-bounce text-gold-500/70 hover:text-gold-500 cursor-pointer transition-colors">
+                <Icons.ArrowDown size={32} />
+              </a>
+            </div>
+          </section>
+        );
+      };
+
+      const About = () => {
+        return (
+          <section id="sobre" className="py-24 bg-dark-800 relative scroll-mt-28">
+            <div className="container mx-auto px-6">
+              <div className="flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-20">
+                <div className="w-full lg:w-5/12 relative flex justify-center">
+                  <div className="absolute -top-4 -left-4 w-20 h-20 border-t-2 border-l-2 border-gold-500 hidden md:block"></div>
+                  <div className="absolute -bottom-4 -right-4 w-20 h-20 border-b-2 border-r-2 border-gold-500 hidden md:block"></div>
+                  <div className="relative overflow-hidden rounded-lg shadow-2xl w-full max-w-md mx-auto">
+                    <div className="absolute inset-0 bg-gold-600/10 z-10 pointer-events-none mix-blend-overlay"></div>
+                    <img src="https://picsum.photos/id/1015/600/800?grayscale" alt="Escritório de Advocacia" className="w-full h-[500px] object-cover object-center filter brightness-90 contrast-110 hover:scale-105 transition-transform duration-700" />
+                  </div>
+                </div>
+                <div id="sobre-conteudo" className="w-full lg:w-1/2 flex flex-col justify-center scroll-mt-32">
+                  <div className="inline-flex items-center gap-2 mb-2">
+                    <div className="w-8 h-[1px] bg-gold-500"></div>
+                    <h4 className="text-gold-500 uppercase tracking-widest font-bold text-sm">Sobre Nós</h4>
+                  </div>
+                  <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6 leading-tight">
+                    Compromisso e <span className="text-gold-gradient">Excelência Jurídica</span>
+                  </h2>
+                  <p className="text-gray-300 mb-6 text-base md:text-lg leading-relaxed font-light">
+                    Na <strong>Dejoss Advocacia</strong>, entendemos que por trás de cada processo existe uma história de vida, um negócio ou um patrimônio a ser preservado. Prezamos por trazer o nosso melhor até o cliente, combinando conhecimento técnico aprofundado com um atendimento humanizado.
+                  </p>
+                  <p className="text-gray-400 mb-8 text-base leading-relaxed border-l-2 border-gold-600/30 pl-4">
+                    Nossa equipe é formada por especialistas dedicados a encontrar as soluções mais eficazes e ágeis. Atuamos com transparência total, mantendo você informado em cada etapa do caminho jurídico.
+                  </p>
+                  <div className="grid grid-cols-3 gap-2 sm:gap-6 pt-6 border-t border-gray-800">
+                    <div className="flex flex-col items-center sm:items-start gap-2 group">
+                      <Icons.ShieldCheck className="text-gold-500 w-5 h-5 sm:w-6 sm:h-6 group-hover:text-white transition-colors" />
+                      <h3 className="font-bold text-gray-100 text-[10px] sm:text-sm uppercase tracking-tighter sm:tracking-normal">Segurança</h3>
+                    </div>
+                    <div className="flex flex-col items-center sm:items-start gap-2 group">
+                      <Icons.Target className="text-gold-500 w-5 h-5 sm:w-6 sm:h-6 group-hover:text-white transition-colors" />
+                      <h3 className="font-bold text-gray-100 text-[10px] sm:text-sm uppercase tracking-tighter sm:tracking-normal">Estratégia</h3>
+                    </div>
+                    <div className="flex flex-col items-center sm:items-start gap-2 group">
+                      <Icons.Award className="text-gold-500 w-5 h-5 sm:w-6 sm:h-6 group-hover:text-white transition-colors" />
+                      <h3 className="font-bold text-gray-100 text-[10px] sm:text-sm uppercase tracking-tighter sm:tracking-normal">Excelência</h3>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      };
+
+      const ServiceCard = ({ icon, title, description }) => (
+        <div className="group p-8 bg-dark-900 border border-gray-800 hover:border-gold-500/50 transition-all duration-500 hover:-translate-y-2 hover:scale-[1.02] hover:shadow-[0_20px_50px_-12px_rgba(217,119,6,0.15)] flex flex-col items-center text-center h-full relative overflow-hidden">
+          <div className="absolute inset-0 bg-gold-600/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+          <div className="p-4 bg-dark-800 rounded-full mb-6 group-hover:bg-gold-500 group-hover:text-dark-900 text-gold-500 transition-all duration-300 group-hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] z-10">
+            {icon}
+          </div>
+          <h3 className="text-xl font-serif font-bold text-white mb-4 group-hover:text-gold-400 transition-colors z-10">
+            {title}
+          </h3>
+          <p className="text-gray-400 text-sm leading-relaxed z-10">
+            {description}
+          </p>
+          <div className="absolute bottom-0 right-0 w-0 h-0 border-b-2 border-r-2 border-gold-600/0 group-hover:w-4 group-hover:h-4 group-hover:border-gold-600/50 transition-all duration-500"></div>
+        </div>
+      );
+
+      const Services = () => {
+        return (
+          <section id="servicos" className="py-24 bg-neutral-950 scroll-mt-20">
+            <div className="container mx-auto px-6">
+              <div className="text-center mb-16">
+                <h4 className="text-gold-500 uppercase tracking-widest font-bold text-sm mb-2">Áreas de Atuação</h4>
+                <h2 className="text-4xl font-serif font-bold text-white">Nossos Serviços Especializados</h2>
+                <div className="w-20 h-1 bg-gold-600 mx-auto mt-6"></div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <ServiceCard icon={<Icons.Briefcase size={32} />} title="Previdenciário" description="Planejamento de aposentadoria, auxílio-doença, pensão por morte e revisões de benefícios junto ao INSS." />
+                <ServiceCard icon={<Icons.Users size={32} />} title="Consumidor" description="Defesa contra práticas abusivas, negativação indevida, problemas com voos e contratos bancários." />
+                <ServiceCard icon={<Icons.HardHat size={32} />} title="Trabalhista" description="Assessoria para empregados e empregadores. Rescisões, horas extras, acidentes de trabalho e compliance." />
+              </div>
+            </div>
+          </section>
+        );
+      };
+
+      const Contact = () => {
+        const whatsappNumber = "5521985044888";
+        const contactEmail = "dejossadvocacia@gmail.com";
+        const whatsappLink = `https://wa.me/${whatsappNumber}?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20uma%20orienta%C3%A7%C3%A3o.`;
+        const emailLink = `mailto:${contactEmail}?subject=Agendamento%20de%20Consulta`;
+
+        return (
+          <section id="contato" className="py-24 bg-dark-800 relative overflow-hidden scroll-mt-20">
+            <div className="absolute top-0 right-0 w-96 h-96 bg-gold-600/5 rounded-full blur-[120px] pointer-events-none"></div>
+            <div className="container mx-auto px-6 relative z-10">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                  <div className="inline-flex items-center gap-2 mb-4">
+                    <div className="w-8 h-[1px] bg-gold-500"></div>
+                    <h4 className="text-gold-500 uppercase tracking-widest font-bold text-xs">Atendimento Especializado</h4>
+                  </div>
+                  <h2 className="text-4xl font-serif font-bold text-white mb-6 leading-tight">
+                    Vamos Conversar Sobre <br/>o Seu Caso
+                  </h2>
+                  <p className="text-gray-400 mb-10 text-lg leading-relaxed max-w-md">
+                    Nossa equipe está preparada para oferecer o suporte jurídico que seu caso exige com total discrição e agilidade.
+                  </p>
+                  <div className="space-y-4">
+                    {[
+                      { Icon: Icons.Phone, label: "WhatsApp / Telefone", value: "(21) 98504-4888" },
+                      { Icon: Icons.Mail, label: "E-mail", value: contactEmail },
+                      { Icon: Icons.MapPin, label: "Localização", value: "Atendimento Presencial ou Online" }
+                    ].map((item, idx) => (
+                      <div key={idx} className="flex items-center gap-4 p-4 rounded-xl border border-white/5 bg-white/[0.02]">
+                        <div className="p-2 bg-gold-500/10 rounded-lg text-gold-500">
+                          <item.Icon size={18} />
+                        </div>
+                        <div>
+                          <h5 className="text-white font-semibold text-sm">{item.label}</h5>
+                          <p className="text-gray-400 text-sm">{item.value}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-col gap-6 w-full max-w-md mx-auto lg:ml-auto">
+                  <a href={whatsappLink} target="_blank" rel="noopener noreferrer"
+                    className="group relative flex items-center justify-between p-6 bg-dark-900 border border-gold-500/40 rounded-2xl transition-all duration-500 hover:border-gold-500 hover:shadow-[0_0_25px_rgba(245,158,11,0.2)] hover:-translate-y-1 cursor-pointer shimmer-subtle">
+                    <div className="flex items-center gap-5 z-10">
+                      <div className="p-4 bg-gold-500/10 rounded-xl text-gold-500 group-hover:bg-gold-500 group-hover:text-dark-900 transition-all duration-500">
+                        <Icons.MessageCircle size={28} className="animate-pulse" />
+                      </div>
+                      <div className="text-left">
+                        <span className="block text-xl text-white font-bold group-hover:text-gold-400 transition-colors">Mande uma mensagem</span>
+                      </div>
+                    </div>
+                    <div className="text-gold-500/50 group-hover:text-gold-500 group-hover:translate-x-1 transition-all z-10">
+                      <Icons.ChevronRight size={20} />
+                    </div>
+                  </a>
+                  <a href={emailLink}
+                    className="group relative flex items-center justify-between p-6 bg-transparent border border-white/10 rounded-2xl transition-all duration-500 hover:border-gold-500/40 cursor-pointer overflow-hidden">
+                    <div className="absolute left-0 top-0 w-1 h-full bg-gold-500/0 group-hover:bg-gold-500 transition-all duration-500"></div>
+                    <div className="absolute inset-0 bg-white/[0.02] group-hover:bg-gold-500/[0.03] transition-colors duration-500"></div>
+                    <div className="flex items-center gap-4 relative z-10">
+                      <div className="p-3 bg-dark-900 border border-white/5 rounded-xl text-gold-500 group-hover:border-gold-500/30 transition-all duration-300 shadow-inner">
+                        <Icons.Calendar size={22} />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-lg text-gray-300 font-bold group-hover:text-white transition-colors leading-none">Agende sua consulta</span>
+                        <span className="text-[10px] uppercase tracking-widest text-gold-500/60 group-hover:text-gold-500 transition-colors mt-1">Via E-mail Profissional</span>
+                      </div>
+                    </div>
+                    <div className="text-gray-700 group-hover:text-gold-500 group-hover:translate-x-1 transition-all z-10">
+                      <Icons.ChevronRight size={20} />
+                    </div>
+                  </a>
+                  <div className="flex items-center justify-center gap-3 mt-4">
+                    <div className="h-[1px] w-8 bg-gradient-to-l from-gold-500/60 to-transparent"></div>
+                    <span className="text-[11px] uppercase tracking-[0.5em] text-gold-500 font-bold drop-shadow-sm">Dejoss Advocacia</span>
+                    <div className="h-[1px] w-8 bg-gradient-to-r from-gold-500/60 to-transparent"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      };
+
+      const Footer = () => {
+        return (
+          <footer className="bg-black py-12 border-t border-white/5">
+            <div className="container mx-auto px-6">
+              <div className="flex flex-col md:flex-row justify-between items-center gap-10">
+                <div className="flex items-center gap-3 group">
+                  <Logo className="w-10 h-10 transition-transform duration-500 group-hover:rotate-[360deg]" />
+                  <div className="flex flex-col">
+                    <span className="text-xl font-serif font-bold text-gray-100 tracking-wider">DEJOSS</span>
+                    <span className="text-[10px] uppercase tracking-[0.3em] text-gold-500 font-bold">Advocacia</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-5">
+                  {[
+                    { Icon: Icons.Instagram, label: "Instagram" },
+                    { Icon: Icons.Linkedin, label: "LinkedIn" },
+                    { Icon: Icons.Facebook, label: "Facebook" }
+                  ].map((social, idx) => (
+                    <a key={idx} href="#" className="p-3 rounded-xl bg-gold-500/5 text-gold-500 hover:text-dark-900 hover:bg-gold-500 transition-all duration-500 border border-gold-500/20 shadow-[0_0_15px_rgba(245,158,11,0.2)] hover:-translate-y-1" aria-label={social.label}>
+                      <social.Icon size={20} />
+                    </a>
+                  ))}
+                </div>
+                <div className="text-center md:text-right">
+                  <p className="text-gray-400 text-sm font-medium">© {new Date().getFullYear()} Dejoss Advocacia.</p>
+                  <p className="text-gold-500 text-[10px] uppercase tracking-[0.3em] mt-1 font-bold">Excelência Jurídica</p>
+                </div>
+              </div>
+            </div>
+          </footer>
+        );
+      };
+
+      const App = () => {
+        return (
+          <div className="min-h-screen bg-dark-900 text-gray-100 font-sans selection:bg-gold-600 selection:text-white">
+            <Navbar />
+            <main>
+              <Hero />
+              <About />
+              <Services />
+              <Contact />
+            </main>
+            <Footer />
+          </div>
+        );
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+</body>
+</html>
